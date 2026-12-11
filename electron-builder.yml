@@ -1,0 +1,26 @@
+appId: com.yici.translator
+productName: 译词
+directories:
+  buildResources: build
+  output: package-dist
+files:
+  - out/**
+  - resources/**
+  - package.json
+asar: true
+compression: maximum
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 译词
+  uninstallDisplayName: 译词
+  artifactName: YiCi-Setup-${version}.${ext}
