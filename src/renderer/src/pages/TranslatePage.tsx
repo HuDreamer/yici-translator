@@ -15,6 +15,7 @@ export default function TranslatePage({ settings, openPayload, onConsumePayload 
   const [from, setFrom] = useState('auto')
   const [to, setTo] = useState('zh-CN')
   const [result, setResult] = useState<TranslateResult | null>(null)
+  const [fastResult, setFastResult] = useState<TranslateResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -37,6 +38,7 @@ export default function TranslatePage({ settings, openPayload, onConsumePayload 
     })
     setFrom(openPayload.from || 'auto')
     setTo(openPayload.to || 'zh-CN')
+    setFastResult(null)
     setError('')
     onConsumePayload()
   }, [openPayload])
@@ -47,6 +49,15 @@ export default function TranslatePage({ settings, openPayload, onConsumePayload 
     const current = ++seq.current
     setLoading(true)
     setError('')
+    setFastResult(null)
+    if (settings?.engine === 'openai') {
+      void window.api
+        .translate({ text: source, from, to, engine: 'free', skipHistory: true })
+        .then((fast) => {
+          if (current === seq.current) setFastResult(fast)
+        })
+        .catch(() => {})
+    }
     try {
       const res = await window.api.translate({ text: source, from, to })
       if (current === seq.current) {
@@ -66,6 +77,7 @@ export default function TranslatePage({ settings, openPayload, onConsumePayload 
     if (timer.current) window.clearTimeout(timer.current)
     if (!text.trim()) {
       setResult(null)
+      setFastResult(null)
       setError('')
       setLoading(false)
       return
@@ -186,19 +198,33 @@ export default function TranslatePage({ settings, openPayload, onConsumePayload 
             )}
           </div>
           <div className="result-body">
-            {loading && !result ? (
-              <div className="loading-dots">
-                <span />
-                <span />
-                <span />
+            {fastResult && (
+              <div className="fast-preview">
+                <div className="fast-preview-head">
+                  快速参考 · {fastResult.engineLabel} · {fastResult.latency}ms
+                </div>
+                <div className="fast-preview-text">{fastResult.text}</div>
               </div>
-            ) : error ? (
-              <div className="error-text">{error}</div>
-            ) : result ? (
-              <div className="result-text">{result.text}</div>
-            ) : (
-              <div className="placeholder">译文将显示在这里</div>
             )}
+            <div className="ai-result">
+              {loading && !result ? (
+                fastResult ? (
+                  <div className="ai-pending">AI 翻译中…</div>
+                ) : (
+                  <div className="loading-dots">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                )
+              ) : error ? (
+                <div className="error-text">{error}</div>
+              ) : result ? (
+                <div className="result-text">{result.text}</div>
+              ) : (
+                !fastResult && <div className="placeholder">译文将显示在这里</div>
+              )}
+            </div>
           </div>
           <div className="panel-foot">
             <span className="detected">

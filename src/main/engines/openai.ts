@@ -2,6 +2,20 @@ import { fetchWithTimeout } from '../utils'
 import { langLabel } from '../../shared/langs'
 import type { OpenAIConfig, TokenUsage } from '../../shared/types'
 
+function buildThinkingParams(config: OpenAIConfig): Record<string, unknown> {
+  const baseUrl = config.baseUrl.toLowerCase()
+  const model = (config.model || '').toLowerCase()
+  if (baseUrl.includes('deepseek')) return { thinking: { type: 'disabled' } }
+  if (baseUrl.includes('dashscope') || baseUrl.includes('aliyuncs') || model.startsWith('qwen')) {
+    return { enable_thinking: false }
+  }
+  if (baseUrl.includes('bigmodel') || baseUrl.includes('zhipu') || model.includes('glm')) {
+    return { thinking: { type: 'disabled' } }
+  }
+  if (baseUrl.includes('openai.com')) return { reasoning_effort: 'minimal' }
+  return {}
+}
+
 export async function translateOpenAI(
   text: string,
   from: string,
@@ -54,7 +68,8 @@ export async function translateOpenAI(
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: text }
-        ]
+        ],
+        ...(config.disableThinking ? buildThinkingParams(config) : {})
       })
     },
     60000

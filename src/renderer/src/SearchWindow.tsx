@@ -16,6 +16,7 @@ export default function SearchWindow() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [text, setText] = useState('')
   const [result, setResult] = useState<TranslateResult | null>(null)
+  const [fastResult, setFastResult] = useState<TranslateResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -32,6 +33,7 @@ export default function SearchWindow() {
     const off = window.api.onSearchFill((value) => {
       setText(value)
       setResult(null)
+      setFastResult(null)
       setError('')
       setLoading(false)
       setCopied(false)
@@ -68,6 +70,7 @@ export default function SearchWindow() {
     if (!settings) return
     if (!text.trim()) {
       setResult(null)
+      setFastResult(null)
       setError('')
       setLoading(false)
       window.api.resizeSearch(88)
@@ -77,6 +80,21 @@ export default function SearchWindow() {
       const current = ++seq.current
       setLoading(true)
       setError('')
+      setFastResult(null)
+      if (settings.engine === 'openai') {
+        void window.api
+          .translate({
+            text: text.trim(),
+            from: 'auto',
+            to: settings.targetLang,
+            engine: 'free',
+            skipHistory: true
+          })
+          .then((fast) => {
+            if (current === seq.current) setFastResult(fast)
+          })
+          .catch(() => {})
+      }
       try {
         const res = await window.api.translate({
           text: text.trim(),
@@ -148,8 +166,16 @@ export default function SearchWindow() {
           </div>
         </div>
 
-        {(result || error || loading) && text.trim() && (
+        {(result || error || loading || fastResult) && text.trim() && (
           <div className="search-result">
+            {fastResult && (
+              <div className="search-fast-block">
+                <div className="search-fast-label">
+                  快速参考 · {fastResult.engineLabel} · {fastResult.latency}ms
+                </div>
+                <div className="search-fast-text">{fastResult.text}</div>
+              </div>
+            )}
             {error ? (
               <div className="search-error">{error}</div>
             ) : result ? (
@@ -178,9 +204,9 @@ export default function SearchWindow() {
                   </div>
                 </div>
               </>
-            ) : (
+            ) : loading ? (
               <div className="search-loading">正在翻译…</div>
-            )}
+            ) : null}
           </div>
         )}
       </div>

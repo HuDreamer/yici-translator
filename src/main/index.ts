@@ -18,6 +18,10 @@ import type { OpenWithPayload, Settings, TranslateRequest } from '../shared/type
 import trayIcon from '../../resources/tray.png?asset'
 import appIcon from '../../resources/icon.png?asset'
 
+if (process.env.YICI_USER_DATA_DIR) {
+  app.setPath('userData', process.env.YICI_USER_DATA_DIR)
+}
+
 const isDev = Boolean(process.env.ELECTRON_RENDERER_URL)
 const SEARCH_WIDTH = 680
 const SEARCH_MIN_HEIGHT = 88

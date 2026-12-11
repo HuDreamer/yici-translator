@@ -9,6 +9,7 @@ export interface OpenAIConfig {
   showWordForms: boolean
   showExamples: boolean
   customPrompt: string
+  disableThinking: boolean
 }
 
 export interface AzureConfig {

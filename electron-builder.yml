@@ -23,4 +23,5 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: 译词
   uninstallDisplayName: 译词
+  deleteAppDataOnUninstall: false
   artifactName: YiCi-Setup-${version}.${ext}

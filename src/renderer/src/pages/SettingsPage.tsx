@@ -232,6 +232,20 @@ export default function SettingsPage({ settings, onChanged }: Props) {
                 }
               />
             </div>
+            <div className="field-row">
+              <div>
+                <div className="field-label">关闭深度思考（加速）</div>
+                <div className="field-desc">
+                  对 DeepSeek、通义千问等常见服务商自动关闭思考模式，减少等待
+                </div>
+              </div>
+              <Toggle
+                checked={settings.openai.disableThinking}
+                onChange={(v) =>
+                  void update({ openai: { ...settings.openai, disableThinking: v } })
+                }
+              />
+            </div>
             <div className="ai-block">
               <div className="ai-block-head">
                 <div className="field-label">AI 回复内容</div>

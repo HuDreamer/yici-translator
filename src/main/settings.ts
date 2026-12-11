@@ -22,7 +22,8 @@ const DEFAULTS: Settings = {
     showPosMeanings: true,
     showWordForms: true,
     showExamples: true,
-    customPrompt: ''
+    customPrompt: '',
+    disableThinking: true
   },
   azure: {
     apiKey: '',
@@ -36,6 +37,37 @@ function settingsPath(): string {
   return path.join(app.getPath('userData'), 'settings.json')
 }
 
+function backupPath(): string {
+  return `${settingsPath()}.bak`
+}
+
+function migrateSettingsIfNeeded(): void {
+  try {
+    if (fs.existsSync(settingsPath())) return
+    const appData = app.getPath('appData')
+    const candidates = ['译词', 'yici-translator', 'win-translator']
+    for (const dir of candidates) {
+      const candidate = path.join(appData, dir, 'settings.json')
+      if (fs.existsSync(candidate)) {
+        fs.mkdirSync(path.dirname(settingsPath()), { recursive: true })
+        fs.copyFileSync(candidate, settingsPath())
+        return
+      }
+    }
+  } catch (error) {
+    console.warn('设置迁移检查失败', error)
+  }
+}
+
+function readSettingsFile(file: string): Partial<Settings> | null {
+  try {
+    const raw = fs.readFileSync(file, 'utf-8')
+    return JSON.parse(raw) as Partial<Settings>
+  } catch {
+    return null
+  }
+}
+
 function mergeSettings(base: Settings, patch: Partial<Settings>): Settings {
   return {
     ...base,
@@ -47,13 +79,9 @@ function mergeSettings(base: Settings, patch: Partial<Settings>): Settings {
 
 export function getSettings(): Settings {
   if (cached) return cached
-  try {
-    const raw = fs.readFileSync(settingsPath(), 'utf-8')
-    const parsed = JSON.parse(raw) as Partial<Settings>
-    cached = mergeSettings(DEFAULTS, parsed)
-  } catch {
-    cached = { ...DEFAULTS }
-  }
+  migrateSettingsIfNeeded()
+  const parsed = readSettingsFile(settingsPath()) ?? readSettingsFile(backupPath())
+  cached = mergeSettings(DEFAULTS, parsed || {})
   return cached
 }
 
@@ -62,7 +90,16 @@ export function saveSettings(patch: Partial<Settings>): Settings {
   cached = next
   try {
     fs.mkdirSync(path.dirname(settingsPath()), { recursive: true })
-    fs.writeFileSync(settingsPath(), JSON.stringify(next, null, 2), 'utf-8')
+    if (fs.existsSync(settingsPath())) {
+      try {
+        fs.copyFileSync(settingsPath(), backupPath())
+      } catch {
+        // 备份失败不影响主流程
+      }
+    }
+    const tmp = `${settingsPath()}.tmp`
+    fs.writeFileSync(tmp, JSON.stringify(next, null, 2), 'utf-8')
+    fs.renameSync(tmp, settingsPath())
   } catch (error) {
     console.error('保存设置失败', error)
   }
