@@ -66,10 +66,15 @@ export default function SettingsPage({ settings, onChanged }: Props) {
   const [testMessage, setTestMessage] = useState('')
   const [testOk, setTestOk] = useState(false)
   const [appInfo, setAppInfo] = useState<{ version: string; electron: string } | null>(null)
+  const [customPromptDraft, setCustomPromptDraft] = useState('')
 
   useEffect(() => {
     window.api.getAppInfo().then(setAppInfo)
   }, [])
+
+  useEffect(() => {
+    setCustomPromptDraft(settings?.openai.customPrompt || '')
+  }, [settings?.openai.customPrompt])
 
   if (!settings) return <div className="settings-page" />
 
@@ -226,6 +231,70 @@ export default function SettingsPage({ settings, onChanged }: Props) {
                   void update({ openai: { ...settings.openai, model: e.target.value } })
                 }
               />
+            </div>
+            <div className="ai-block">
+              <div className="ai-block-head">
+                <div className="field-label">AI 回复内容</div>
+                <div className="field-desc">
+                  开启后查单词会附带词典信息；翻译句子不受影响。仅 AI 大模型引擎生效。
+                </div>
+              </div>
+              <div className="field-row">
+                <div>
+                  <div className="field-label">词性与多义项</div>
+                  <div className="field-desc">列出常见词性和对应的中文释义</div>
+                </div>
+                <Toggle
+                  checked={settings.openai.showPosMeanings}
+                  onChange={(v) =>
+                    void update({ openai: { ...settings.openai, showPosMeanings: v } })
+                  }
+                />
+              </div>
+              <div className="field-row">
+                <div>
+                  <div className="field-label">同根词与词形变化</div>
+                  <div className="field-desc">复数、过去式、比较级等相关词形</div>
+                </div>
+                <Toggle
+                  checked={settings.openai.showWordForms}
+                  onChange={(v) =>
+                    void update({ openai: { ...settings.openai, showWordForms: v } })
+                  }
+                />
+              </div>
+              <div className="field-row">
+                <div>
+                  <div className="field-label">例句</div>
+                  <div className="field-desc">给出 1-2 个英文例句并附中文翻译</div>
+                </div>
+                <Toggle
+                  checked={settings.openai.showExamples}
+                  onChange={(v) =>
+                    void update({ openai: { ...settings.openai, showExamples: v } })
+                  }
+                />
+              </div>
+              <div className="field-row">
+                <div>
+                  <div className="field-label">自定义提示词</div>
+                  <div className="field-desc">附加到系统提示词末尾，例如「优先给出考研常见释义」</div>
+                </div>
+                <textarea
+                  className="prompt-textarea"
+                  value={customPromptDraft}
+                  placeholder="可选，留空则不追加"
+                  rows={3}
+                  onChange={(e) => setCustomPromptDraft(e.target.value)}
+                  onBlur={() => {
+                    if (customPromptDraft !== settings.openai.customPrompt) {
+                      void update({
+                        openai: { ...settings.openai, customPrompt: customPromptDraft }
+                      })
+                    }
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}

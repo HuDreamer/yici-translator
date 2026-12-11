@@ -1,6 +1,6 @@
 {
   "name": "yici",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "译词 - 轻巧的 Windows 翻译与查词工具",
   "main": "./out/main/index.js",
   "author": "hushuyuan",

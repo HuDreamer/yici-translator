@@ -36,12 +36,21 @@ export default function SearchWindow() {
       setLoading(false)
       setCopied(false)
       setAnimKey((k) => k + 1)
-      requestAnimationFrame(() => {
+      const focusInput = (): void => {
         inputRef.current?.focus()
         if (value) inputRef.current?.select()
-      })
+      }
+      requestAnimationFrame(focusInput)
+      window.setTimeout(focusInput, 160)
     })
-    return off
+    const onWindowFocus = (): void => {
+      inputRef.current?.focus()
+    }
+    window.addEventListener('focus', onWindowFocus)
+    return () => {
+      off()
+      window.removeEventListener('focus', onWindowFocus)
+    }
   }, [])
 
   useEffect(() => {

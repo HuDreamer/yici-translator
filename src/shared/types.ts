@@ -5,6 +5,10 @@ export interface OpenAIConfig {
   baseUrl: string
   apiKey: string
   model: string
+  showPosMeanings: boolean
+  showWordForms: boolean
+  showExamples: boolean
+  customPrompt: string
 }
 
 export interface AzureConfig {

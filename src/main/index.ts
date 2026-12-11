@@ -139,6 +139,13 @@ async function showSearchWindow(prefill?: string): Promise<void> {
   positionSearchWindow()
   searchWindow.show()
   searchWindow.focus()
+  searchWindow.webContents.focus()
+  setTimeout(() => {
+    if (searchWindow && !searchWindow.isDestroyed() && searchWindow.isVisible()) {
+      searchWindow.focus()
+      searchWindow.webContents.focus()
+    }
+  }, 120)
 
   let text = prefill ?? ''
   if (prefill === undefined && getSettings().translateClipboardOnShow) {

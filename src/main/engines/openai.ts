@@ -12,9 +12,34 @@ export async function translateOpenAI(
   if (!config.baseUrl) throw new Error('尚未配置大模型 API 地址，请在设置中填写')
   const baseUrl = config.baseUrl.replace(/\/+$/, '')
   const fromHint = from === 'auto' ? '' : `原文语言是${langLabel(from)}。`
-  const systemPrompt =
-    `你是一名专业翻译引擎。${fromHint}请把用户提供的文本翻译成${langLabel(to)}。` +
-    '要求：只输出译文本身，不要任何解释、注释或引号；保留原文的段落、换行与格式；语气与原文保持一致。'
+  const parts: string[] = [
+    `你是一名专业的翻译与词典助手。${fromHint}请把用户提供的文本翻译成${langLabel(to)}。`,
+    '保留原文的段落、换行与格式；语气与原文保持一致。'
+  ]
+  const dictionaryEnabled =
+    config.showPosMeanings || config.showWordForms || config.showExamples
+  if (dictionaryEnabled) {
+    parts.push('如果输入是单词或短语，请按词典方式回答：')
+    if (config.showPosMeanings) {
+      parts.push('1. 列出该词的所有常见词性（如 n.、v.、adj.、adv.）和对应的中文释义，多个义项分行。')
+    }
+    if (config.showWordForms) {
+      parts.push(
+        '2. 列出同根词和词形变化（复数、第三人称单数、过去式、过去分词、现在分词、比较级、最高级等，只列适用的）。'
+      )
+    }
+    if (config.showExamples) {
+      parts.push('3. 给出 1-2 个英文例句，并在每句后附中文翻译。')
+    }
+    parts.push('如果输入是句子或段落，则只做自然流畅的翻译，不要添加词典信息。')
+  } else {
+    parts.push('只输出译文本身，不要任何解释、注释或引号。')
+  }
+  if (config.customPrompt && config.customPrompt.trim()) {
+    parts.push(`额外要求：${config.customPrompt.trim()}`)
+  }
+  parts.push('使用纯文本输出，不要使用 Markdown 符号（不要用 **、#、*）。用「·」或数字编号分点，保持换行清晰。')
+  const systemPrompt = parts.join('\n')
   const res = await fetchWithTimeout(
     `${baseUrl}/chat/completions`,
     {

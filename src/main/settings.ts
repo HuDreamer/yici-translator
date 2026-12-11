@@ -18,7 +18,11 @@ const DEFAULTS: Settings = {
   openai: {
     baseUrl: 'https://api.deepseek.com/v1',
     apiKey: '',
-    model: 'deepseek-chat'
+    model: 'deepseek-chat',
+    showPosMeanings: true,
+    showWordForms: true,
+    showExamples: true,
+    customPrompt: ''
   },
   azure: {
     apiKey: '',

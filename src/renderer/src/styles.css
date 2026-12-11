@@ -927,3 +927,31 @@ select:focus {
     transform: rotate(360deg);
   }
 }
+.ai-block {
+  margin-top: 10px;
+  border-top: 1px dashed var(--border);
+  padding-top: 4px;
+}
+
+.ai-block-head {
+  padding: 8px 0 4px;
+}
+
+.prompt-textarea {
+  width: 320px;
+  max-width: 55%;
+  min-height: 72px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+}
+
+.prompt-textarea:focus {
+  border-color: var(--accent);
+}
